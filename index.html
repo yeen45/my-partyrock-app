@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C2Green - Sustainable AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: #f5f9f0;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #2d8a4e, #4caf50);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(45, 138, 78, 0.3);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .widget-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e8f5e9;
+            transition: box-shadow 0.3s;
+        }
+
+        .widget:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .widget-full {
+            grid-column: 1 / -1;
+        }
+
+        .widget-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #c8e6c9;
+        }
+
+        .widget-header h2 {
+            font-size: 1.2rem;
+            color: #2d8a4e;
+        }
+
+        .widget-header .badge {
+            background: #c5e83a;
+            color: #1a1a1a;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .static-text {
+            color: #333;
+        }
+
+        .static-text strong {
+            color: #2d8a4e;
+        }
+
+        .static-text ol, .static-text ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+
+        .static-text li {
+            margin: 6px 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        textarea::placeholder {
+            color: #999;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #4caf50, #2d8a4e);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 12px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 138, 78, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
+        }
+
+        .run-all-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .output-panel {
+            height: 340px;
+            overflow-y: auto;
+            background: #fafffe;
+            border: 1px solid #e8f5e9;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .output-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .output-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .output-panel::-webkit-scrollbar-thumb {
+            background: #a5d6a7;
+            border-radius: 3px;
+        }
+
+        .output-panel::-webkit-scrollbar-thumb:hover {
+            background: #66bb6a;
+        }
+
+        .image-panel {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafffe;
+            border: 1px solid #e8f5e9;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .image-panel img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8f5e9;
+            border-top: 4px solid #4caf50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .spinner.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        .md-line {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #4caf50;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .section-divider {
+            text-align: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #4caf50, transparent);
+        }
+
+        .section-divider span {
+            background: #f5f9f0;
+            padding: 0 20px;
+            position: relative;
+            font-size: 1.5rem;
+        }
+
+        /* Markdown styles */
+        .output-panel h1, .output-panel h2, .output-panel h3 {
+            color: #2d8a4e;
+            margin: 12px 0 8px;
+        }
+
+        .output-panel h1 { font-size: 1.4rem; }
+        .output-panel h2 { font-size: 1.2rem; }
+        .output-panel h3 { font-size: 1.1rem; }
+
+        .output-panel code {
+            background: #e8f5e9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .output-panel hr {
+            border: none;
+            border-top: 1px solid #c8e6c9;
+            margin: 12px 0;
+        }
+
+        .output-panel ul, .output-panel ol {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            .widget-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 C2Green</h1>
+            <p>Your Sustainable AI Assistant — Optimise Energy & Reduce Waste</p>
+        </header>
+
+        <!-- Widget 1: C2Green Squad Image -->
+        <div class="widget-grid">
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>✨ C2Green Squad</h2>
+                    <span class="badge">AI Image</span>
+                </div>
+                <div class="image-panel" id="squad-image-panel">
+                    <div class="spinner" id="squad-spinner"></div>
+                    <img id="squad-image" style="display:none;" alt="C2Green Squad">
+                </div>
+                <div class="error-msg" id="squad-error"></div>
+            </div>
+
+            <!-- Widget 2: Welcome Static Text -->
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>Welcome to Your Green Energy Hub</h2>
+                </div>
+                <div class="static-text">
+                    <p>🌱 <strong>Optimise Your Energy Use for a Sustainable Future</strong></p>
+                    <br>
+                    <p>This app helps you schedule your appliances to maximise clean energy use from solar and wind while also minimising reliance on fossil fuels such as coal.</p>
+                    <br>
+                    <p><strong>How it works:</strong></p>
+                    <ol>
+                        <li>List the appliances you need to use</li>
+                        <li>Get a personalised schedule aligned with renewable energy peaks</li>
+                        <li>Observe methods to potentially reduce your carbon footprint</li>
+                    </ol>
+                    <br>
+                    <p>Let's make every kilowatt count for our planet! ☀️💨</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Widget 3: Your Appliances Input -->
+        <div class="widget-grid">
+            <div class="widget widget-full">
+                <div class="widget-header">
+                    <h2>⚡ Your Appliances</h2>
+                    <span class="badge">Input</span>
+                </div>
+                <textarea id="appliances-input" placeholder="Example: Washing machine, Dishwasher, Electric oven, Water heater, EV charger, Air conditioner"></textarea>
+                <button class="btn" onclick="runEnergySection()">🔋 Generate Energy Schedule</button>
+            </div>
+        </div>
+
+        <!-- Widget 4 & 5: Energy Schedule + Carbon Footprint -->
+        <div class="widget-grid">
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>✨ Optimised Energy Schedule & Suggestion</h2>
+                    <span class="badge">AI Text</span>
+                </div>
+                <div class="output-panel" id="schedule-output">
+                    <p style="color:#999;">Fill in <strong>Your Appliances</strong> to generate content.</p>
+                </div>
+                <div class="spinner" id="schedule-spinner"></div>
+                <div class="error-msg" id="schedule-error"></div>
+            </div>
+
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>✨ Carbon Footprint Reduction Information</h2>
+                    <span class="badge">AI Text</span>
+                </div>
+                <div class="output-panel" id="carbon-output">
+                    <p style="color:#999;">Fill in <strong>Your Appliances</strong> to generate content.</p>
+                </div>
+                <div class="spinner" id="carbon-spinner"></div>
+                <div class="error-msg" id="carbon-error"></div>
+            </div>
+        </div>
+
+        <!-- Section Divider -->
+        <div class="section-divider">
+            <span>♻️</span>
+        </div>
+
+        <!-- Widget 6: Recycle Guide Static Text -->
+        <div class="widget-grid">
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>Sustainable Recycle Guide</h2>
+                </div>
+                <div class="static-text">
+                    <p>♻️ <strong>Give Your Items a Second Life</strong></p>
+                    <br>
+                    <p>Before throwing something away, explore sustainable alternatives to benefit our environment!</p>
+                    <br>
+                    <p>Our detailed recycling guide helps you to repair, upcycle, and recycle items. The main aim of this is to <strong>reduce waste and conserve resources</strong>.</p>
+                    <br>
+                    <p>Enter any item below, <strong>from broken electronics to old furniture</strong>, and discover the necessary actions you need to take.</p>
+                </div>
+            </div>
+
+            <!-- Widget 7: Item Input -->
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>🔄 Item to Discard or Repurpose</h2>
+                    <span class="badge">Input</span>
+                </div>
+                <textarea id="item-input" placeholder="Example: Broken smartphone, Old jeans, Cracked ceramic mug, Worn-out laptop"></textarea>
+                <button class="btn btn-secondary" onclick="runRecycleSection()">♻️ Get Sustainable Suggestions</button>
+            </div>
+        </div>
+
+        <!-- Widget 8 & 9: Sustainable Suggestions + Upcycling Image -->
+        <div class="widget-grid">
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>✨ Your Sustainable Suggestions</h2>
+                    <span class="badge">AI Text</span>
+                </div>
+                <div class="output-panel" id="suggestions-output">
+                    <p style="color:#999;">Fill in <strong>Item to Discard or Repurpose</strong> to generate content.</p>
+                </div>
+                <div class="spinner" id="suggestions-spinner"></div>
+                <div class="error-msg" id="suggestions-error"></div>
+            </div>
+
+            <div class="widget">
+                <div class="widget-header">
+                    <h2>✨ Upcycling Project Inspiration</h2>
+                    <span class="badge">AI Image</span>
+                </div>
+                <div class="image-panel" id="upcycle-image-panel">
+                    <div class="spinner" id="upcycle-spinner"></div>
+                    <img id="upcycle-image" style="display:none;" alt="Upcycling Inspiration">
+                </div>
+                <div class="error-msg" id="upcycle-error"></div>
+            </div>
+        </div>
+
+        <!-- Run All Button -->
+        <div class="run-all-container">
+            <button class="btn" onclick="runAll()" id="run-all-btn">🚀 Run All AI Widgets</button>
+        </div>
+    </div>
+
+    <script>
+        // URL placeholders — replaced by GitHub Actions during deployment
+        const STREAM_URLS = {
+            optimised_energy_schedule_suggestion: '__URL_OPTIMISED_ENERGY_SCHEDULE_SUGGESTION__',
+            carbon_footprint_reduction_information: '__URL_CARBON_FOOTPRINT_REDUCTION_INFORMATION__',
+            your_sustainable_suggestions: '__URL_YOUR_SUSTAINABLE_SUGGESTIONS__',
+        };
+        const DIAGRAM_API = '__DIAGRAM_API_URL__';
+
+        // Store generated content for cross-widget references
+        let scheduleContent = '';
+        let suggestionsContent = '';
+
+        // Markdown renderer (simple line-by-line)
+        function renderMarkdownLine(line) {
+            // Headers
+            if (line.startsWith('### ')) return `<h3>${line.slice(4)}</h3>`;
+            if (line.startsWith('## ')) return `<h2>${line.slice(3)}</h2>`;
+            if (line.startsWith('# ')) return `<h1>${line.slice(2)}</h1>`;
+
+            // Horizontal rule
+            if (line.match(/^---+$/)) return '<hr>';
+
+            // Bullet lists
+            if (line.match(/^[\-\*]\s/)) {
+                const content = line.slice(2);
+                return `<li>${inlineMarkdown(content)}</li>`;
+            }
+
+            // Numbered lists
+            if (line.match(/^\d+\.\s/)) {
+                const content = line.replace(/^\d+\.\s/, '');
+                return `<li>${inlineMarkdown(content)}</li>`;
+            }
+
+            // Empty line
+            if (line.trim() === '') return '<br>';
+
+            // Regular paragraph
+            return `<p>${inlineMarkdown(line)}</p>`;
+        }
+
+        function inlineMarkdown(text) {
+            // Bold
+            text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            // Italic
+            text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+            // Inline code
+            text = text.replace(/`(.+?)`/g, '<code>$1</code>');
+            return text;
+        }
+
+        // Streaming fetch with token-by-token rendering
+        async function streamText(url, body, outputId, spinnerId, errorId) {
+            const output = document.getElementById(outputId);
+            const spinner = document.getElementById(spinnerId);
+            const error = document.getElementById(errorId);
+
+            output.innerHTML = '';
+            error.classList.remove('visible');
+            spinner.classList.add('active');
+
+            let fullText = '';
+            let buffer = '';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+
+                spinner.classList.remove('active');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                // Add blinking cursor
+                const cursor = document.createElement('span');
+                cursor.className = 'cursor-blink';
+                output.appendChild(cursor);
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value, { stream: true });
+                    buffer += chunk;
+                    fullText += chunk;
+
+                    // Process complete lines
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop(); // Keep incomplete line in buffer
+
+                    for (const line of lines) {
+                        const span = document.createElement('span');
+                        span.className = 'md-line';
+                        span.innerHTML = renderMarkdownLine(line);
+                        output.insertBefore(span, cursor);
+                    }
+
+                    // Auto-scroll
+                    output.scrollTop = output.scrollHeight;
+                }
+
+                // Flush remaining buffer
+                if (buffer) {
+                    const span = document.createElement('span');
+                    span.className = 'md-line';
+                    span.innerHTML = renderMarkdownLine(buffer);
+                    output.insertBefore(span, cursor);
+                }
+
+                // Remove cursor
+                cursor.remove();
+
+            } catch (e) {
+                spinner.classList.remove('active');
+                error.textContent = `Error: ${e.message}`;
+                error.classList.add('visible');
+            }
+
+            return fullText;
+        }
+
+        // Generate C2Green Squad image
+        async function generateSquadImage() {
+            const spinner = document.getElementById('squad-spinner');
+            const img = document.getElementById('squad-image');
+            const error = document.getElementById('squad-error');
+
+            spinner.classList.add('active');
+            img.style.display = 'none';
+            error.classList.remove('visible');
+
+            try {
+                const response = await fetch(`${DIAGRAM_API}/c2green-squad`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                img.src = `data:image/png;base64,${data.image}`;
+                img.style.display = 'block';
+            } catch (e) {
+                error.textContent = `Error generating image: ${e.message}`;
+                error.classList.add('visible');
+            }
+
+            spinner.classList.remove('active');
+        }
+
+        // Generate Upcycling Inspiration image
+        async function generateUpcycleImage() {
+            const spinner = document.getElementById('upcycle-spinner');
+            const img = document.getElementById('upcycle-image');
+            const error = document.getElementById('upcycle-error');
+
+            spinner.classList.add('active');
+            img.style.display = 'none';
+            error.classList.remove('visible');
+
+            try {
+                const response = await fetch(`${DIAGRAM_API}/upcycling-inspiration`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ suggestions: suggestionsContent })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                img.src = `data:image/png;base64,${data.image}`;
+                img.style.display = 'block';
+            } catch (e) {
+                error.textContent = `Error generating image: ${e.message}`;
+                error.classList.add('visible');
+            }
+
+            spinner.classList.remove('active');
+        }
+
+        // Run Energy Section (Widgets 4 & 5)
+        async function runEnergySection() {
+            const appliances = document.getElementById('appliances-input').value.trim();
+            if (!appliances) {
+                alert('Please enter your appliances first.');
+                return;
+            }
+
+            // Run schedule first, then carbon footprint with schedule context
+            scheduleContent = await streamText(
+                STREAM_URLS.optimised_energy_schedule_suggestion,
+                { appliances },
+                'schedule-output',
+                'schedule-spinner',
+                'schedule-error'
+            );
+
+            // Now run carbon footprint with schedule context
+            await streamText(
+                STREAM_URLS.carbon_footprint_reduction_information,
+                { appliances, schedule: scheduleContent },
+                'carbon-output',
+                'carbon-spinner',
+                'carbon-error'
+            );
+        }
+
+        // Run Recycle Section (Widgets 8 & 9)
+        async function runRecycleSection() {
+            const item = document.getElementById('item-input').value.trim();
+            if (!item) {
+                alert('Please enter an item to discard or repurpose.');
+                return;
+            }
+
+            suggestionsContent = await streamText(
+                STREAM_URLS.your_sustainable_suggestions,
+                { item },
+                'suggestions-output',
+                'suggestions-spinner',
+                'suggestions-error'
+            );
+
+            // Generate upcycling image based on suggestions
+            await generateUpcycleImage();
+        }
+
+        // Run All
+        async function runAll() {
+            const btn = document.getElementById('run-all-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Running...';
+
+            // Fire squad image and both sections simultaneously
+            const promises = [generateSquadImage()];
+
+            const appliances = document.getElementById('appliances-input').value.trim();
+            if (appliances) {
+                promises.push(runEnergySection());
+            }
+
+            const item = document.getElementById('item-input').value.trim();
+            if (item) {
+                promises.push(runRecycleSection());
+            }
+
+            await Promise.all(promises);
+
+            btn.disabled = false;
+            btn.textContent = '🚀 Run All AI Widgets';
+        }
+
+        // Generate squad image on page load
+        window.addEventListener('load', () => {
+            generateSquadImage();
+        });
+    </script>
+</body>
+</html>
